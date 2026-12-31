@@ -1,0 +1,10 @@
+{
+  "name": "moses-academy-web",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
+}
