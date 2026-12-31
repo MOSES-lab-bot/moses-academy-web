@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: moses-academy
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PUBLIC_HOST
+        value: 0.0.0.0
+      - key: NEWS_INTERVAL
+        value: "600"
