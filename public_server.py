@@ -12,7 +12,9 @@ FILES = {'/': ('public.html', 'text/html; charset=utf-8'),
          '/news': ('public.html', 'text/html; charset=utf-8'),
          '/public.css': ('public.css', 'text/css'),
          '/public.js': ('public.js', 'text/javascript'),
-         '/lesson.pdf': ('lessons/第一课_向量检索实验手册.pdf', 'application/pdf')}
+         '/learn.html': ('learn.html', 'text/html; charset=utf-8'),
+         '/learn.js': ('learn.js', 'text/javascript'),
+         '/learn.css': ('learn.css', 'text/css')}
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
