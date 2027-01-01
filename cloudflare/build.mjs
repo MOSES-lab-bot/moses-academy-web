@@ -11,6 +11,6 @@ await mkdir(site, { recursive: true });
 let html = await readFile(path.join(source, "public.html"), "utf8");
 html = html.replace("服务器每 10 分钟检查来源，同一分钟内刷新复用缓存。", "检查更新会读取来源，结果最多缓存 10 分钟。");
 await writeFile(path.join(site, "index.html"), html);
-for (const file of ["public.css", "public.js", "learn.html", "learn.js", "learn.css"]) {
+for (const file of ["app.js", "public.css", "public.js", "learn.html", "learn.js", "learn.css"]) {
   await copyFile(path.join(source, file), path.join(site, file));
 }

@@ -1,3 +1,4 @@
+;(()=>{
 const byId=id=>document.getElementById(id)
 let selected='all',limit=12,pending=false,latest=null,poll=null
 function node(tag,text,className){const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;return el}
@@ -31,7 +32,7 @@ function draw(data){
  if(data.refreshing)poll=setTimeout(()=>load(false),2500)
 }
 async function load(force=false){
- if(pending)return
+ if(pending||byId('newsPaper').hidden)return
  pending=true;byId('refresh').disabled=true
  try{
   const response=await fetch(force?'/api/news/refresh':'/api/news')
@@ -48,10 +49,12 @@ document.querySelectorAll('[data-kind]').forEach(button=>button.onclick=()=>{
 })
 byId('more').onclick=()=>{limit+=12;if(latest)draw(latest)}
 let touchStart=null
-document.addEventListener('touchstart',event=>{touchStart=window.scrollY<=2?event.touches[0].clientY:null},{passive:true})
+document.addEventListener('touchstart',event=>{touchStart=!byId('newsPaper').hidden && document.querySelector('.viewport')?.scrollTop<=2?event.touches[0].clientY:null},{passive:true})
 document.addEventListener('touchend',event=>{
  if(touchStart!==null&&event.changedTouches[0].clientY-touchStart>85)load(true)
  touchStart=null
 },{passive:true})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})
-load()
+new MutationObserver(()=>{if(!byId('newsPaper').hidden)load()}).observe(byId('newsPaper'),{attributes:true,attributeFilter:['hidden']})
+
+})();

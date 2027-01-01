@@ -1,3 +1,4 @@
+;(()=>{
 const KEY='moses-curriculum-v2';
 const $=id=>document.getElementById(id);
 const blank=()=>({version:2,revision:0,profile:{goal:'',subject:'',baseline:'',minutes:60,source:'',material:'',chapters:''},units:[],history:[]});
@@ -12,7 +13,10 @@ function validate(x){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{$('notice').textContent='浏览器空间不足，尚未保存。请导出档案备份。';return false}}
 try{const raw=localStorage.getItem(KEY);if(raw)state=validate(JSON.parse(raw))}catch{$('notice').textContent='旧档案无法读取，请从备份恢复。'}
 function node(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
-function summary(){const n=state.units.filter(u=>u.status==='已掌握').length;$('count').textContent=n+' / '+state.units.length;$('bar').value=state.units.length?n/state.units.length*100:0;const due=state.units.find(u=>u.review&&u.review<=new Date().toLocaleDateString('en-CA'));const next=state.units.find(u=>u.status!=='已掌握');$('next').textContent=due?'待复习 · '+due.title:next?'下一步 · '+next.title:state.units.length?'当前计划已完成，请安排迁移练习与复查。':'尚未建立课程，请先填写目标和教材。'}
+function summary(){
+ $('progress').hidden=!state.units.length;
+ if(state.units.length)$('planner').querySelector('h1').after($('progress'));
+ const n=state.units.filter(u=>u.status==='已掌握').length;$('count').textContent=n+' / '+state.units.length;$('bar').value=state.units.length?n/state.units.length*100:0;const due=state.units.find(u=>u.review&&u.review<=new Date().toLocaleDateString('en-CA'));const next=state.units.find(u=>u.status!=='已掌握');$('next').textContent=due?'待复习 · '+due.title:next?'下一步 · '+next.title:state.units.length?'当前计划已完成，请安排迁移练习与复查。':'尚未建立课程，请先填写目标和教材。'}
 function render(){
  for(const k of Object.keys(state.profile))$(k).value=state.profile[k];
  $('courses').replaceChildren();state.units.forEach((u,i)=>{
@@ -36,3 +40,5 @@ $('export').onclick=()=>download('academy-curriculum.json',JSON.stringify(state,
 $('import').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>15000000)throw Error('文件过大');const imported=validate(JSON.parse(await f.text()));if(confirm('恢复将替换本机当前档案，请先导出已有记录。继续？')){state=imported;if(save()){render();$('backup-status').textContent='档案已恢复'}}}catch(error){$('backup-status').textContent='恢复失败 · '+error.message}e.target.value=''};
 $('brief').onclick=()=>download('academy-tutor-brief.txt','学院共享计划 第 '+state.revision+' 版\n目标 '+state.profile.goal+'\n学科 '+state.profile.subject+'\n基础证据 '+state.profile.baseline+'\n教材 '+state.profile.source+'\n每天 '+state.profile.minutes+' 分钟\n请依据教材核对先修知识，先诊断再教学，结合练习证据提出调整，勿自行宣称已掌握。\n'+state.units.map((u,i)=>(i+1)+'. '+u.title+' '+u.status+'\n证据 '+u.evidence+'\n复习 '+u.review).join('\n'),'text/plain');
 render();
+
+})();

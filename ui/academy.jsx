@@ -1,0 +1,112 @@
+import React,{useEffect,useState as use,useRef} from 'react'
+import {createRoot} from 'react-dom/client'
+import {GlassButton} from '@/components/liquid-glass/glass-button'
+import {BookOpen,GraduationCap,PanelLeft,Search,Plus,ArrowUp,UsersRound,Newspaper,Blocks,ChevronDown,ChevronRight,Paperclip,MessageSquare,Settings2,Globe,AppWindow,Video,X,Check,ArrowUpRight,SquarePen,Maximize,Minimize,Plug,Library,AudioLines,Trash2,Square,FileText,Download} from 'lucide-react'
+import {paint} from './landscape'
+import {kinds,ask,mcp,connect} from './connect'
+const pages={home:['学习空间',BookOpen],plan:['我的课程',Library],meet:['圆桌会议',UsersRound],news:['AI 观察',Newspaper],link:['连接中心',Blocks]}
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}}
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{alert('浏览器存储不足，请备份学习档案')}}
+const roles=['学习导师','数学导师','语言导师','编程导师','商业导师','研究伙伴']
+const types=['模型 API','MCP 工具','软件与会议']
+const category=k=>k==='app'?2:k==='mcp'?1:0
+function Connections({list,setList,setDraft,go,tab,setTab}){
+ const [busy,B]=use(false),[kind,K]=use('responses'),[error,E]=use(''),[result,R]=use('')
+ const k=tab===1?'mcp':tab===2?'app':kind
+ async function submit(e){
+  e.preventDefault();const form=e.currentTarget
+  const item={...Object.fromEntries(new FormData(form)),id:crypto.randomUUID(),kind:k}
+  item.label=k==='codex'?'Codex':item.name.trim()
+  item.name=item.name?.trim();item.url=item.url?.trim();item.key=item.key?.trim();if(!item.label)return E('请输入名称')
+  B(true);E('')
+  try{await connect(item);setList(prev=>[...prev,item]);form.reset();E(k==='app'?'链接已添加':'测试成功，已加入本次会话')}catch(err){E(err.message)}finally{B(false)}
+ }
+ return <div className="sheet"><h1>连接中心</h1><div className="seg">{types.map((v,i)=><button key={v} className={tab===i?'on':''} onClick={()=>{setTab(i);E('');R('')}}>{v}</button>)}</div>
+ <form className="paper" onSubmit={submit}>
+ {!tab&&<label>接口协议<select value={kind} onChange={e=>{K(e.target.value);E('')}}>{Object.entries(kinds).filter(([id])=>!category(id)).map(([id,[label]])=><option value={id} key={id}>{label}</option>)}</select></label>}
+ {k==='codex'?<p>在安装有 Codex CLI 的电脑启动本机版 server.py，用 127.0.0.1:8766 访问。测试和发言均使用当前登录账号的额度。</p>:<div key={k}>
+ <label>{tab||k==='dify'?'名称':'模型 ID'}<input required name="name" placeholder={tab===1?'知识库工具':tab===2?'例：我的会议室':'填写服务提供的名称'}/></label>
+ <label>{tab===2?'打开网址':'服务地址'}<input type="url" required name="url" defaultValue={kinds[k][1]} placeholder={tab===1?'https://…/mcp':'https://…'}/></label>
+ {tab!==2&&<label>{tab===1?'Bearer Token（可选）':'API Key（按需）'}<input name="key" type="password" autoComplete="off"/></label>}</div>}
+ <p className="hint">{tab===2?'链接保存在当前浏览器，点击后在新窗口打开。':'凭据仅在本页内存中使用，刷新后需重连。仅连接信任且允许浏览器跨域访问的服务。'+(tab?'支持 Streamable HTTP，手动选择并运行工具。':'测试会发起一次模型请求。')}</p>
+ <button className="accent" disabled={busy}>{busy?'连接中…':tab===2?'添加链接':'测试并连接'}</button><p role="status">{error}</p></form>
+ {list.filter(x=>category(x.kind)===tab).map(x=><div className="paper" key={x.id}><div className="line"><b>{x.label} · {kinds[x.kind][0]}</b><button title="移除" onClick={()=>setList(prev=>prev.filter(y=>x!==y))}><Trash2/></button></div>
+ {tab===2?<a target="_blank" rel="noreferrer" href={x.url}>打开链接 ↗</a>:tab===1?<><p>{x.tools.length} 个工具</p>{x.tools.map(t=><details key={t.name}><summary>{t.name}</summary><p>{String(t.description||'')}</p><pre>{JSON.stringify(t.inputSchema,null,2)}</pre><form onSubmit={async e=>{e.preventDefault();try{const args=JSON.parse(e.target.elements.args.value);if(confirm('向 '+x.label+' 提交参数并运行 '+t.name+'？'))R(JSON.stringify(await mcp(x,'tools/call',{name:t.name,arguments:args}),null,2))}catch(err){R(err.message)}}}><textarea name="args" defaultValue="{}" aria-label="工具参数 JSON"/><button className="accent">运行工具</button></form></details>)}</>:<button onClick={()=>go('home')}>进入学习空间 ↗</button>}</div>)}
+ {result&&<div className="paper"><pre>{result}</pre><button onClick={()=>{setDraft(result.slice(0,12000));go('home')}}>带入提问</button></div>}
+ {tab===2&&<div className="paper"><h3>常用软件</h3>{[['Dify','https://cloud.dify.ai/'],['n8n','https://app.n8n.cloud/'],['Google Meet','https://meet.google.com/'],['Zoom','https://zoom.us/join']].map(([name,url])=><a className="line" href={url} key={url} target="_blank" rel="noreferrer">{name}<ArrowUpRight/></a>)}</div>}</div>
+}
+function Background(){
+ const ref=useRef()
+ useEffect(()=>{let timer;const obs=new ResizeObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>paint(ref.current),60)});obs.observe(ref.current);return()=>{obs.disconnect();clearTimeout(timer)}},[])
+ return <canvas aria-hidden="true" ref={ref} className="scene"/>
+}
+function Native({id}){
+ const ref=useRef()
+ useEffect(()=>{const n=document.getElementById(id);ref.current.append(n);n.hidden=false;return()=>{n.hidden=true;document.body.append(n)}},[id])
+ return <div ref={ref} className="sheet"/>
+}
+function Logo(){return <svg width="34" height="34" viewBox="0 0 36 36" fill="#c96544" stroke="none" className="mark">{Array.from({length:12},(_,i)=><path key={i} transform={'rotate('+i*30+' 18 18)'} d="M16.5 13 15 3 Q17 -1 20 2 L19 13 Z"/>)}</svg>}
+const route=()=>Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):location.pathname.includes('learn')?'plan':location.pathname.includes('news')?'news':'home'
+function App(){
+ const [page,P]=use(route()),[drawer,D]=use(false),[closed,C]=use(false),[draft,F]=use(''),[tab,T]=use(0),[role,L]=use(roles[0]),[models,M]=use(()=>read('moses-apps',[]).filter(x=>x.kind==='app'&&/^https?:\/\//.test(x.url))),[seats,S]=use(['','','']),[busy,B]=use(false),[error,E]=use(''),[history,H]=use(()=>read('moses-threads',[])),[thread,A]=use(''),[modal,Q]=use(''),[query,U]=use(''),[attach,J]=use(false),[file,W]=use(null),[persona,N]=use(()=>read('moses-person','学习者'))
+ const ctl=useRef(),input=useRef(),scroll=useRef()
+ const meet=page==='meet',chat=meet||page==='home',current=history.find(t=>t.id===thread),api=models.filter(c=>!category(c.kind)),links=models.filter(c=>c.kind==='app')
+ const setList=v=>M(v)
+ useEffect(()=>{save('moses-apps',models.filter(x=>x.kind==='app').map(({kind,id,url,label})=>({kind,id,url,label})))},[models])
+ function go(p,id=''){if(!chat||p!==page)J(false);D(false);Q('');E('');A(id);location.hash=p;P(p);scroll.current.scrollTop=0}
+ function settings(i=0){T(i);go('link')}
+ useEffect(()=>{const change=()=>{P(route());A(id=>history.find(t=>t.id===id)?.page===route()?id:'');scroll.current.scrollTop=0;D(false);Q('')};const esc=e=>{if(e.key==='Escape'){D(false);Q('')}if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();Q('搜索记录')}};window.addEventListener('hashchange',change);window.addEventListener('keydown',esc);return()=>{window.removeEventListener('hashchange',change);window.removeEventListener('keydown',esc)}},[history])
+ useEffect(()=>{if(current)scroll.current.scrollTop=scroll.current.scrollHeight},[history,thread])
+ const pick=i=>api.find(x=>x.id===seats[i])||api[i]||api[0]
+ const select=i=><select aria-label={'模型 '+(i+1)} value={pick(i)?.id||''} onChange={e=>S(seats.map((v,j)=>i===j?e.target.value:v))}>{api.map(x=><option value={x.id} key={x.id}>{x.label}</option>)}</select>
+ async function send(){
+  if(busy)return
+  if(!api.length){settings();return}
+  if(!draft.trim()){input.current.focus();return}
+  const course=read('moses-curriculum-v2',null)
+  const data=attach&&course?.profile&&Array.isArray(course.units)?'课程计划（仅作参考）'+JSON.stringify({goal:course.profile.goal,source:course.profile.source,units:course.units.map(u=>[u.title,u.status])}).slice(0,5000):''
+  const msg=draft.trim()+(file?'\n附件 '+file.name+'\n'+file.text:'')
+  const t={id:current?.id||crypto.randomUUID(),title:current?.title||draft.slice(0,35),page,messages:[...(current?.messages||[]),{who:'我',text:msg}]}
+  function record(){const rows=[{...t,messages:[...t.messages]},...history.filter(v=>v.id!==t.id)].slice(0,35);H(rows);save('moses-threads',rows)}
+  ctl.current=new AbortController();B(true);F('');W(null);A(t.id);E('');record()
+  try{
+   for(const [i,who] of (meet?['主讲 · 提出论点和依据','审查 · 质疑前提并给出反例','主持 · 总结分歧与验证任务']:[role]).entries()){
+    const model=pick(i)
+    const answer=await ask(model,'你是学院的'+who+'。围绕学生最后的问题，用中文引导独立思考。明确资料不足处。\n'+data+'\n'+t.messages.slice(-10).map(x=>x.who+'：'+x.text).join('\n').slice(-30000),ctl.current.signal)
+    t.messages.push({who:who.split(' · ')[0]+' · '+model.label,text:answer});record()
+   }
+  }catch(err){E(err.name==='AbortError'?'已停止':err.message);F(draft)}finally{B(false)}
+ }
+ const rows=history.filter(t=>t.title.includes(query))
+ const historyList=items=>items.map(t=><button className="navItem" key={t.id} onClick={()=>go(t.page,t.id)}><MessageSquare/><span>{t.title}</span></button>)
+ return <div className={'layout '+(drawer?'open ':'')+(closed?'closed':'')}>
+ <Background/>{drawer&&<button className="scrim" onClick={()=>D(false)} aria-label="收起"/>}
+ <aside><div className="logo"><Logo/>Moses <em>Academy</em><button className="fold" aria-label="收起侧栏" onClick={()=>{C(true);D(false)}}><PanelLeft/></button></div>
+ <button className="add" onClick={()=>{J(false);go('home');F('');W(null);setTimeout(()=>input.current?.focus(),0)}}><Plus/>新对话<SquarePen/></button>
+ <nav>{Object.entries(pages).map(([k,[name,I]])=><button key={k} className={'navItem '+(page===k?'active':'')} onClick={()=>go(k)}><I/>{name}</button>)}</nav>
+ <div className="recent"><div className="line">最近对话<button title="搜索记录" onClick={()=>Q('搜索记录')}><Search/></button></div>{historyList(history)}{!history.length&&<p>与导师的对话会保存在这里</p>}</div>
+ <button className="profile" onClick={()=>Q('个人设置')}><i>{persona.slice(0,1)}</i><div>{persona}<small>个人空间</small></div><Settings2/></button></aside>
+ <main><header><button className="unfold" title="展开导航" onClick={()=>{C(false);D(true)}}><PanelLeft/></button><b>{pages[page]?.[0]||'学院'}</b><div className="tools"><button onClick={()=>settings()}><Plug/>{api.length?api.length+' 个模型':'连接模型'}</button><button title="专注模式" onClick={()=>C(!closed)}>{closed?<Minimize/>:<Maximize/>}</button></div></header>
+ <div ref={scroll} className={'viewport '+(chat?'chat':'')}>
+ {page==='plan'&&<Native id="planner"/>}{page==='news'&&<Native id="newsPaper"/>}{page==='link'&&<Connections {...{list:models,setList,setDraft:F,go,tab,setTab:T}}/>}
+ {chat&&<div className={'studio '+(current?'talking':'')}>
+ {current?<div className="thread">{current.messages.map((m,i)=><article key={i}><b>{m.who}</b><p>{m.text}</p></article>)}{busy&&<p>正在等待导师回复…</p>}</div>:<div className="welcome"><h1>{meet?'圆桌会议':'今天，想探索什么？'}</h1><p>{meet?'三席依次立论、质疑与总结，可为每席选择不同模型。每轮发送 3 次请求。':'从一个问题出发，和 AI 导师一起深入学习。'}</p></div>}
+ {meet&&<div className="seats">{['主讲','审查','主持'].map((name,i)=><label key={name}>{name}{api.length?select(i):<button onClick={()=>settings()}>选择模型 ＋</button>}</label>)}<button title="外部会议" onClick={()=>settings(2)}><Video/></button></div>}
+ <div className="compose">
+ {file&&<button onClick={()=>W(null)}>{file.name} ×</button>}
+ <textarea aria-label="提问" ref={input} value={draft} placeholder={meet?'输入本轮讨论的议题…':'向导师提问，或说说你的学习目标…'} onChange={e=>F(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send()}}}/>
+ <div className="row"><button title="添加材料" className="clip" onClick={()=>Q('添加材料')}><Plus/></button>
+ <button aria-label={attach?'移除课程计划':'附上课程计划'} className={'context '+(attach?'chosen':'')} title="附上已保存的课程目标、来源和章节状态" onClick={()=>{if(!read('moses-curriculum-v2',null))go('plan');else J(!attach)}}><BookOpen/>{attach?'已附计划':'课程计划'}</button>
+ {!meet&&<div className="choose"><select aria-label="导师角色" value={role} onChange={e=>L(e.target.value)}>{roles.map(r=><option key={r}>{r}</option>)}</select>{api.length>0&&select(0)}</div>}
+ <button className="send" title={busy?'停止':'发送'} onClick={()=>busy?ctl.current.abort():send()}>{busy?<Square/>:<ArrowUp/>}</button></div></div>
+ {error&&<p className="error">{error}</p>}
+ {!current&&!meet&&<div className="chips">{[['plan',BookOpen,read('moses-curriculum-v2',null)?.units?.length?'继续学习':'导入教材'],['meet',UsersRound,'发起圆桌'],['news',Globe,'探索时讯']].map(([k,I,n])=><GlassButton key={k} surface="liquid" tint={.48} size="md" onClick={()=>go(k)} icon={<I/>}>{n}</GlassButton>)}</div>}
+ </div>}</div>
+ {chat&&!current&&<div className="bottom"><span>MOSES  /  ACADEMY</span><button onClick={()=>settings(2)}><AppWindow/>应用与会议<ChevronRight/></button></div>}</main>
+ {modal&&<div className="overlay" onClick={()=>Q('')}><div role="dialog" aria-label={modal} className="paper" onClick={e=>e.stopPropagation()}><div className="line"><h2>{modal}</h2><button onClick={()=>Q('')}><X/></button></div>
+ {modal==='个人设置'?<><label>显示名称<input value={persona} maxLength="16" onChange={e=>{N(e.target.value);save('moses-person',e.target.value)}}/></label><p>计划和最近 35 条对话保存在这台设备。发送时会包含近期对话和所选附件。</p><button onClick={()=>{if(confirm('清除本机对话记录？')){save('moses-threads',[]);H([]);go('home')}}}>清除对话</button></>:modal==='搜索记录'?<><input autoFocus value={query} placeholder="搜索对话标题" onChange={e=>U(e.target.value)}/>{rows.length?historyList(rows):<p>暂无匹配记录</p>}</>:<>
+ <label>随问题发送文字材料（TXT / MD，最多 20 KB）<input type="file" accept=".txt,.md" onChange={async e=>{const f=e.target.files[0];if(!f)return;if(f.size>20000)return alert('请选取 20 KB 以内的摘录');W({name:f.name,text:await f.text()});Q('')}}/></label>
+ <button className="navItem" onClick={()=>go('plan')}><Library/>导入完整教材与目录</button><button className="navItem" onClick={()=>settings(1)}><Blocks/>使用 MCP 工具</button>{links.map(l=><a key={l.id} href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>)}</>}
+ </div></div>}</div>
+}
+createRoot(document.querySelector('#app')).render(<App/>)

@@ -1,12 +1,18 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moses Academy · AI 观察</title><link rel="stylesheet" href="/public.css"><script src="/public.js" defer></script></head>
-<body><header><a class="brand" href="/">Moses <span>Academy</span></a><nav><a href="/learn.html">学习路线</a><a href="#news">AI 观察</a><a href="#about">关于</a></nav></header>
-<main><section class="hero"><p class="eyebrow">学习、研究与独立判断</p><h1>看见新进展。<br>形成自己的判断。</h1><p>把 AI 的新消息，变成数学、英语和商业实践中的好问题。</p><a class="button" href="#news">阅读 AI 时讯 ↗</a></section>
-<section id="learn"><h2>用你的教材建立课程</h2><p>确定目标，核对基础，导入教材目录，制定个人计划。用练习证据记录掌握情况，并安排复习。</p><a class="button" href="/learn.html">进入课程工作台 ↗</a></section><section id="news"><div class="section-title"><div><p class="eyebrow">从原始来源出发</p><h2>AI 观察</h2></div><button id="refresh">检查更新 ↻</button></div>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf8f3"><meta name="referrer" content="no-referrer">
+<title>Moses Academy · 学习空间</title>
+<link rel="stylesheet" href="/learn.css"><link rel="stylesheet" href="/public.css">
+<script defer src="/learn.js"></script><script defer src="/public.js"></script><script defer src="/app.js"></script></head>
+<body><div id="app"></div><noscript>请启用 JavaScript 进入学院。</noscript>
+<div id="planner" hidden><h1>我的课程</h1><section class="intro"><p>写下你想解决的问题，导入教材目录，再用独立练习检验所学。</p><details><summary>课程依据与更新方式</summary><p>每门课选择主教材，核对章节与先修知识，再衔接外部课程。数学可参考可汗基础练习与 OpenStax 教材，英语参考 CEFR 分级，大学课程按具体先修要求衔接。资料是候选来源，尚未自动导入。</p><p>基础内容按证据修订，个人计划根据练习调整，技术资讯核实来源后加入。修改计划会保存上一版本，已经学习的内容保留记录。</p></details></section>
+<form id="setup"><section><h2>1. 目标与学习基础</h2><label>学习目标<textarea id="goal" required placeholder="希望解决什么问题，未来想开展什么工作"></textarea></label><label>学科<input id="subject" required placeholder="数学、英语、生物、历史或跨学科"></label><label>当前基础与诊断证据<textarea id="baseline" placeholder="已有知识、试做结果和不理解的地方；未测评也请注明"></textarea></label><label>每天可用时间（分钟）<input id="minutes" type="number" min="10" max="720" value="60" required></label></section>
+<section><h2>2. 教材与章节</h2><label>书名、作者、版本与来源<input id="source" required placeholder="填入可核对的教材信息"></label><label>导入 UTF-8 文本或 Markdown<input id="book" type="file" accept=".txt,.md,text/plain,text/markdown"></label><p class="hint">文件只在当前浏览器读取，最多 2 MB。PDF、扫描书和图片请先转成可核对的文字。</p><label>阅读资料<textarea id="material" placeholder="教材摘录或全文文字；保存时留在当前浏览器"></textarea></label><label>课程章节，一行一个，按顺序填写<textarea id="chapters" required placeholder="从目录提取或自行填写，先核对顺序和先修关系"></textarea></label><button type="button" id="extract">提取 Markdown／中文章节标题</button><p class="hint">提取结果需要你核对。当前按确认的章节顺序生成草案，尚未自动分析学科先修关系。</p><p id="file-status" role="status"></p></section><section><button type="submit">保存课程计划</button><p id="notice" role="status"></p></section></form>
+<section id="progress"><div class="section-title"><h2>学习计划与进度</h2><strong id="count"></strong></div><progress id="bar" max="100" value="0"></progress><p id="next" role="status"></p><div id="courses"></div></section>
+<section><h2>备份与导师协作</h2><div class="actions"><button id="export">导出全部学习档案</button><label>恢复档案<input id="import" type="file" accept=".json"></label><button id="brief">下载共享导师简报</button></div><p class="hint">记录保存在当前浏览器，跨设备请导出恢复。提问时可选择附上已保存的课程目标、来源与章节状态。标记掌握需填写独立练习证据，状态仍是个人记录。</p><p id="backup-status" role="status"></p></section></div>
+<div id="newsPaper" hidden><section id="news"><div class="section-title"><div><p class="eyebrow">从原始来源出发</p><h2>AI 观察</h2></div><button id="refresh">检查更新 ↻</button></div>
 <div class="tabs" role="group" aria-label="资讯来源"><button data-kind="all" aria-pressed="true">全部</button><button data-kind="x" aria-pressed="false">X · AI 动态</button><button data-kind="official" aria-pressed="false">官方博客</button></div>
 <p id="status" role="status">正在读取来源…</p><div id="source-status"></div><div id="articles"></div><button id="more" hidden>继续阅读 ↓</button><p class="hint">手机页面顶部下拉可检查更新。检查更新会读取来源，结果最多缓存 10 分钟。</p>
 </section><section id="about"><p class="eyebrow">关于学院</p><h2>为理解、应用和创造而学习。</h2><p>这是小mo的个人学院公开预览。课程围绕 AI 研发与商业判断，逐步连接数学、英语、编程与研究实践。</p>
 <details><summary>来源、隐私与运营说明</summary><p>资讯链接来自 X API 与发布者 RSS。页面保留原文链接，文章标题属于原发布者。X 帖子在原站查看。自动收录内容需结合原文核验。</p>
-<p>此公开预览提供课程阅读与资讯链接。服务器向来源网站请求资讯，访客点击原文后按来源网站的隐私政策访问。托管平台可能记录访问日志。公开页面的浏览不会读取个人学院数据库。</p><p>运营者资料、联系渠道及适用地区手续仍待确认，当前状态为测试预览。正式运营说明应随实际部署地区、服务内容与数据处理方式补充。</p></details></section></main>
-<footer>Moses Academy <span>个人学习项目 · 公开预览</span></footer></body></html>
+<p>导师对话由你选择的服务处理。课程和对话保存在浏览器。服务器向来源网站请求资讯，访客点击原文后按来源网站的隐私政策访问。托管平台可能记录访问日志。公开页面的浏览不会读取个人学院数据库。</p><p>运营者资料、联系渠道及适用地区手续仍待确认，当前状态为测试预览。正式运营说明应随实际部署地区、服务内容与数据处理方式补充。</p></details></section></div></body></html>
