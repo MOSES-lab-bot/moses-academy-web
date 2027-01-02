@@ -1,3 +1,4 @@
+import {installEnglish} from './english'
 import {Settings,rows as languages} from './settings'
 import React,{useEffect,useState as use,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -52,8 +53,9 @@ function App(){
  const [page,P]=use(route()),[drawer,D]=use(false),[closed,C]=use(false),[draft,F]=use(''),[tab,T]=use(0),[role,L]=use(roles[0]),[models,M]=use(()=>read('moses-apps',[]).filter(x=>x.kind==='app'&&/^https?:\/\//.test(x.url))),[seats,S]=use(['','','']),[busy,B]=use(false),[error,E]=use(''),[history,H]=use(()=>read('moses-threads',[])),[thread,A]=use(''),[modal,Q]=use(''),[query,U]=use(''),[attach,J]=use(false),[file,W]=use(null),[persona,N]=use(()=>read('moses-person','学习者'))
  const [lang,SL]=use(()=>read('moses-lang','zh-CN'))
  const [teachers,ST]=use(()=>read('moses-teachers',roles.map(name=>({id:crypto.randomUUID(),name,subject:name,notes:[]}))))
- const setLang=v=>{SL(v);save('moses-lang',v)}
+ const setLang=v=>{save('moses-lang',v);location.reload()}
  const setTeachers=v=>{ST(v);save('moses-teachers',v)}
+ useEffect(()=>{if(lang==='en')return installEnglish();document.documentElement.lang=lang},[lang])
  const tr=languages.find(r=>r[0]===lang)||languages[0]
  const ctl=useRef(),input=useRef(),scroll=useRef()
  const meet=page==='meet',chat=meet||page==='home',current=history.find(t=>t.id===thread),api=models.filter(c=>!category(c.kind)),links=models.filter(c=>c.kind==='app')
@@ -106,7 +108,7 @@ function App(){
  <textarea aria-label="提问" ref={input} value={draft} placeholder={meet?'输入本轮讨论的议题…':'向导师提问，或说说你的学习目标…'} onChange={e=>F(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send()}}}/>
  <div className="row"><button title="添加材料" className="clip" onClick={()=>Q('添加材料')}><Plus/></button>
  <button aria-label={attach?'移除课程计划':'附上课程计划'} className={'context '+(attach?'chosen':'')} title="附上已保存的课程目标、来源和章节状态" onClick={()=>{if(!read('moses-curriculum-v2',null))go('plan');else J(!attach)}}><BookOpen/>{attach?'已附计划':'课程计划'}</button>
- {!meet&&<div className="choose"><select aria-label="导师角色" value={role} onChange={e=>L(e.target.value)}>{teachers.map(t=><option key={t.id}>{t.name}</option>)}</select>{api.length>0&&select(0)}</div>}
+ {!meet&&<div className="choose"><select aria-label="导师角色" value={role} onChange={e=>L(e.target.value)}>{teachers.map(t=><option key={t.id} value={t.name}>{t.name}</option>)}</select>{api.length>0&&select(0)}</div>}
  <button className="send" title={busy?'停止':'发送'} onClick={()=>busy?ctl.current.abort():send()}>{busy?<Square/>:<ArrowUp/>}</button></div></div>
  {error&&<p className="error">{error}</p>}
  {!current&&!meet&&<div className="chips">{[['plan',BookOpen,read('moses-curriculum-v2',null)?.units?.length?'继续学习':'导入教材'],['meet',UsersRound,'发起圆桌'],['news',Globe,'探索时讯']].map(([k,I,n])=><GlassButton key={k} surface="liquid" tint={.48} size="md" onClick={()=>go(k)} icon={<I/>}>{n}</GlassButton>)}</div>}
