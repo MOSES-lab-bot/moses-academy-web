@@ -1,25 +1,39 @@
-# Moses Academy 学习空间
+# AI Academy
 
-公开入口 [学习空间](https://moses-academy-web.pages.dev/) · [课程](https://moses-academy-web.pages.dev/#plan) · [圆桌](https://moses-academy-web.pages.dev/#meet) · [连接中心](https://moses-academy-web.pages.dev/#link)
+[Open the academy](https://moses-academy-web.pages.dev/) · [Projects](https://moses-academy-web.pages.dev/#projects) · [Customize](https://moses-academy-web.pages.dev/#customize) · [Courses](https://moses-academy-web.pages.dev/#plan)
 
-- 右上角连接模型。OpenAI Responses、Chat Completions、Anthropic、Gemini、Dify Chatflow 与 Ollama 由浏览器直连，填写服务根地址（含版本路径）或完整端点。服务必须允许当前来源的跨域请求。Dify 使用不要求额外输入的聊天应用，根地址包含 /v1。测试会发起一次模型请求，可能产生费用。
-- 圆桌每轮依次发出三次请求。可重复使用同一模型。每席会看到近期对话、附件和前面席位的发言。选择附上课程计划后还会共享目标、来源、章节和状态。停止会取消浏览器等待，服务端可能继续计费。
-- 连接中心可连接 Streamable HTTP MCP 服务。支持可选 Bearer 凭据、首批工具列表、手动填写 JSON 参数和确认调用。跨域服务需允许请求头并暴露 Mcp-Session-Id。仅连接可信服务，发送工具结果前先检查内容。
-- 软件和外部会议通过链接在新窗口打开。链接保存在当前浏览器，请勿保存含长期凭据的链接。模型和 MCP 密钥只留在本页内存中。最近 35 个对话及发出的文字附件保存在浏览器，可从个人设置清除对话。课程可单独备份。
-- 仅个人电脑可运行 python server.py 后访问 http://127.0.0.1:8766/ 使用已登录的 Codex CLI。请勿转发此端口。公开页面与 Docker 不包含本机执行通道。
+A browser-based learning workspace with specialist tutors, course plans and three-seat roundtables.
 
-## 构建与验证
+## Using the workspace
 
-预构建资源已随源码提交。需要修改 React 界面时在 ui 目录运行 npm install 和 npm run build，然后从仓库根目录执行 node cloudflare/build.mjs。node ui/check.mjs 使用模拟响应测试协议，不消耗模型额度。Liquid Glass 原组件来自 [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass)，保留上游许可与依赖声明。
+- Start a chat from the sidebar. Attach TXT or Markdown using the composer’s plus button.
+- Open Customize to connect model APIs, Streamable HTTP MCP servers, software links or meeting rooms. Supported model protocols are Responses, Chat Completions, Anthropic, Gemini, Dify Chatflow and Ollama. Model tests and roundtable requests may incur provider charges. Endpoints must allow browser cross-origin requests.
+- Open Customize → GitHub to browse public repository folders and attach a selected UTF-8 text file up to 200 KB. This is read-only access without a GitHub account. Private repository OAuth requires an academy-owned GitHub App and is not configured.
+- Open Customize → Skills to upload a text instruction file. Enable it to include its content in subsequent requests. Plugins provides local academy teaching presets that install enabled instructions. These are academy presets, not the Anthropic plugin marketplace or executable packages.
+- Open Projects to collect goals and material, then start a chat with that context.
+- Open Settings from the top-right button or bottom-left account menu. General provides language and Enter-key preferences. Appearance provides persistent theme and font choices. Profile preferences are included in requests.
+- Teachers & knowledge creates a separate material list for every new tutor. Import text, inspect notes and remove material there. Roundtable seats allow independent tutor and model selection.
+- Data & privacy can export local academy records or clear conversations. Storing model answers as unverified teaching notes is opt-in.
+- Original course plans use the same browser storage keys as earlier releases. Course files can be separately exported and restored in Courses.
 
-## 课程工作台
+## Storage and access
 
-运行 python public_server.py 后打开 http://127.0.0.1:8770/learn.html。
+Settings, course records, tutors, skills and projects are stored in this browser. This release has no cloud account system or cross-device sync. Browser data should be exported before clearing site storage.
 
-当前支持目标与基础证据记录、TXT/Markdown 资料导入、章节计划草案、单元证据和复习日期、五个旧计划版本、JSON 备份恢复及导师简报。
+Model and MCP credentials remain in page memory and are excluded from backups. Software links must not contain long-lived credentials.
 
-AI 自动诊断、教材语义分析、PDF/OCR、多导师在线共享和账号同步尚未接入。计划生成目前按用户核对的目录顺序执行，掌握状态由学习者记录。
+The optional personal desktop edition runs with python server.py at http://127.0.0.1:8766/. It supports the locally signed-in Codex CLI through a loopback-only endpoint. Do not forward this port. The public deployment does not contain that execution channel.
 
-旧样例课已从本版本移除。可在 Git 标签 before-curriculum-rebuild-a8a0451 查看旧源码。旧浏览器进度键不再被当前版本读取，旧学习数据库未删除。
+## Build
 
-Cloudflare 部署使用 cloudflare/wrangler.jsonc。部署状态以平台实测为准。
+Prebuilt public assets are committed. To edit the interface, run npm install and npm run build inside ui, then node cloudflare/build.mjs from the repository root. Model protocol checks run with node ui/check.mjs and use mock responses.
+
+Serve the public edition with python public_server.py. Build Cloudflare Pages from cloudflare/site and copy cloudflare/worker.js into the deployment folder as _worker.js.
+
+## Design references
+
+The layout is informed by Claude’s public interface, its official appearance and connector documentation, and the user-provided workspace screenshots. The independent product name is AI Academy. Source links and implementation boundaries are recorded in the local design archive. Anthropic’s private services, account entitlements, private fonts and marketplace are not included.
+
+English and Chinese cover the new workspace components. The existing language list offers additional languages with English fallback for new, untranslated controls. Original course and news components retain some legacy translation behavior.
+
+Previous source is recoverable from Git history, including commit d40aa60 before this redesign.
