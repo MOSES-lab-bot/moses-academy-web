@@ -1,3 +1,4 @@
+import {Settings,rows as languages} from './settings'
 import React,{useEffect,useState as use,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
 import {GlassButton} from '@/components/liquid-glass/glass-button'
@@ -49,6 +50,11 @@ function Logo(){return <svg width="34" height="34" viewBox="0 0 36 36" fill="#c9
 const route=()=>Object.hasOwn(pages,location.hash.slice(1))?location.hash.slice(1):location.pathname.includes('learn')?'plan':location.pathname.includes('news')?'news':'home'
 function App(){
  const [page,P]=use(route()),[drawer,D]=use(false),[closed,C]=use(false),[draft,F]=use(''),[tab,T]=use(0),[role,L]=use(roles[0]),[models,M]=use(()=>read('moses-apps',[]).filter(x=>x.kind==='app'&&/^https?:\/\//.test(x.url))),[seats,S]=use(['','','']),[busy,B]=use(false),[error,E]=use(''),[history,H]=use(()=>read('moses-threads',[])),[thread,A]=use(''),[modal,Q]=use(''),[query,U]=use(''),[attach,J]=use(false),[file,W]=use(null),[persona,N]=use(()=>read('moses-person','学习者'))
+ const [lang,SL]=use(()=>read('moses-lang','zh-CN'))
+ const [teachers,ST]=use(()=>read('moses-teachers',roles.map(name=>({id:crypto.randomUUID(),name,subject:name,notes:[]}))))
+ const setLang=v=>{SL(v);save('moses-lang',v)}
+ const setTeachers=v=>{ST(v);save('moses-teachers',v)}
+ const tr=languages.find(r=>r[0]===lang)||languages[0]
  const ctl=useRef(),input=useRef(),scroll=useRef()
  const meet=page==='meet',chat=meet||page==='home',current=history.find(t=>t.id===thread),api=models.filter(c=>!category(c.kind)),links=models.filter(c=>c.kind==='app')
  const setList=v=>M(v)
@@ -72,7 +78,10 @@ function App(){
   try{
    for(const [i,who] of (meet?['主讲 · 提出论点和依据','审查 · 质疑前提并给出反例','主持 · 总结分歧与验证任务']:[role]).entries()){
     const model=pick(i)
-    const answer=await ask(model,'你是学院的'+who+'。围绕学生最后的问题，用中文引导独立思考。明确资料不足处。\n'+data+'\n'+t.messages.slice(-10).map(x=>x.who+'：'+x.text).join('\n').slice(-30000),ctl.current.signal)
+    const teacher=teachers.find(t=>t.name===who)
+    const knowledge=teacher?'专业目标 '+teacher.subject+'\n知识库资料 '+teacher.notes.slice(-8).join('\n').slice(0,6000):''
+    const answer=await ask(model,'你是学院的'+who+'。围绕学生最后的问题，用中文引导独立思考。明确资料不足处。\n'+knowledge+'\n'+data+'\n'+t.messages.slice(-10).map(x=>x.who+'：'+x.text).join('\n').slice(-30000),ctl.current.signal)
+    if(teacher)ST(prev=>{const next=prev.map(v=>v.id===teacher.id?{...v,notes:[...v.notes,answer.slice(0,4000)].slice(-100)}:v);save('moses-teachers',next);return next})
     t.messages.push({who:who.split(' · ')[0]+' · '+model.label,text:answer});record()
    }
   }catch(err){E(err.name==='AbortError'?'已停止':err.message);F(draft)}finally{B(false)}
@@ -80,31 +89,31 @@ function App(){
  const rows=history.filter(t=>t.title.includes(query))
  const historyList=items=>items.map(t=><button className="navItem" key={t.id} onClick={()=>go(t.page,t.id)}><MessageSquare/><span>{t.title}</span></button>)
  return <div className={'layout '+(drawer?'open ':'')+(closed?'closed':'')}>
- <Background/>{drawer&&<button className="scrim" onClick={()=>D(false)} aria-label="收起"/>}
+ {drawer&&<button className="scrim" onClick={()=>D(false)} aria-label="收起"/>}
  <aside><div className="logo"><Logo/>Moses <em>Academy</em><button className="fold" aria-label="收起侧栏" onClick={()=>{C(true);D(false)}}><PanelLeft/></button></div>
- <button className="add" onClick={()=>{J(false);go('home');F('');W(null);setTimeout(()=>input.current?.focus(),0)}}><Plus/>新对话<SquarePen/></button>
- <nav>{Object.entries(pages).map(([k,[name,I]])=><button key={k} className={'navItem '+(page===k?'active':'')} onClick={()=>go(k)}><I/>{name}</button>)}</nav>
+ <button className="add" onClick={()=>{J(false);go('home');F('');W(null);setTimeout(()=>input.current?.focus(),0)}}><Plus/>{tr[2]}<SquarePen/></button>
+ <nav>{Object.entries(pages).map(([k,[name,I]])=><button key={k} className={'navItem '+(page===k?'active':'')} onClick={()=>go(k)}><I/>{({home:tr[8],plan:tr[3],meet:tr[4],link:tr[5]})[k]||name}</button>)}</nav>
  <div className="recent"><div className="line">最近对话<button title="搜索记录" onClick={()=>Q('搜索记录')}><Search/></button></div>{historyList(history)}{!history.length&&<p>与导师的对话会保存在这里</p>}</div>
- <button className="profile" onClick={()=>Q('个人设置')}><i>{persona.slice(0,1)}</i><div>{persona}<small>个人空间</small></div><Settings2/></button></aside>
+ <button className="profile" onClick={()=>Q('个人设置')} title={tr[6]}><i>{persona.slice(0,1)}</i><div>{persona}<small>{tr[6]}</small></div><Settings2/></button></aside>
  <main><header><button className="unfold" title="展开导航" onClick={()=>{C(false);D(true)}}><PanelLeft/></button><b>{pages[page]?.[0]||'学院'}</b><div className="tools"><button onClick={()=>settings()}><Plug/>{api.length?api.length+' 个模型':'连接模型'}</button><button title="专注模式" onClick={()=>C(!closed)}>{closed?<Minimize/>:<Maximize/>}</button></div></header>
  <div ref={scroll} className={'viewport '+(chat?'chat':'')}>
  {page==='plan'&&<Native id="planner"/>}{page==='news'&&<Native id="newsPaper"/>}{page==='link'&&<Connections {...{list:models,setList,setDraft:F,go,tab,setTab:T}}/>}
  {chat&&<div className={'studio '+(current?'talking':'')}>
- {current?<div className="thread">{current.messages.map((m,i)=><article key={i}><b>{m.who}</b><p>{m.text}</p></article>)}{busy&&<p>正在等待导师回复…</p>}</div>:<div className="welcome"><h1>{meet?'圆桌会议':'今天，想探索什么？'}</h1><p>{meet?'三席依次立论、质疑与总结，可为每席选择不同模型。每轮发送 3 次请求。':'从一个问题出发，和 AI 导师一起深入学习。'}</p></div>}
+ {current?<div className="thread">{current.messages.map((m,i)=><article key={i}><b>{m.who}</b><p>{m.text}</p></article>)}{busy&&<p>正在等待导师回复…</p>}</div>:<div className="welcome"><h1>{meet?tr[4]:tr[9]}</h1><p>{meet?'三席依次立论、质疑与总结，可为每席选择不同模型。每轮发送 3 次请求。':'从一个问题出发，和 AI 导师一起深入学习。'}</p></div>}
  {meet&&<div className="seats">{['主讲','审查','主持'].map((name,i)=><label key={name}>{name}{api.length?select(i):<button onClick={()=>settings()}>选择模型 ＋</button>}</label>)}<button title="外部会议" onClick={()=>settings(2)}><Video/></button></div>}
  <div className="compose">
  {file&&<button onClick={()=>W(null)}>{file.name} ×</button>}
  <textarea aria-label="提问" ref={input} value={draft} placeholder={meet?'输入本轮讨论的议题…':'向导师提问，或说说你的学习目标…'} onChange={e=>F(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send()}}}/>
  <div className="row"><button title="添加材料" className="clip" onClick={()=>Q('添加材料')}><Plus/></button>
  <button aria-label={attach?'移除课程计划':'附上课程计划'} className={'context '+(attach?'chosen':'')} title="附上已保存的课程目标、来源和章节状态" onClick={()=>{if(!read('moses-curriculum-v2',null))go('plan');else J(!attach)}}><BookOpen/>{attach?'已附计划':'课程计划'}</button>
- {!meet&&<div className="choose"><select aria-label="导师角色" value={role} onChange={e=>L(e.target.value)}>{roles.map(r=><option key={r}>{r}</option>)}</select>{api.length>0&&select(0)}</div>}
+ {!meet&&<div className="choose"><select aria-label="导师角色" value={role} onChange={e=>L(e.target.value)}>{teachers.map(t=><option key={t.id}>{t.name}</option>)}</select>{api.length>0&&select(0)}</div>}
  <button className="send" title={busy?'停止':'发送'} onClick={()=>busy?ctl.current.abort():send()}>{busy?<Square/>:<ArrowUp/>}</button></div></div>
  {error&&<p className="error">{error}</p>}
  {!current&&!meet&&<div className="chips">{[['plan',BookOpen,read('moses-curriculum-v2',null)?.units?.length?'继续学习':'导入教材'],['meet',UsersRound,'发起圆桌'],['news',Globe,'探索时讯']].map(([k,I,n])=><GlassButton key={k} surface="liquid" tint={.48} size="md" onClick={()=>go(k)} icon={<I/>}>{n}</GlassButton>)}</div>}
  </div>}</div>
- {chat&&!current&&<div className="bottom"><span>MOSES  /  ACADEMY</span><button onClick={()=>settings(2)}><AppWindow/>应用与会议<ChevronRight/></button></div>}</main>
+ {chat&&!current&&<div className="bottom"><span></span><button onClick={()=>settings(2)}><AppWindow/>应用与会议<ChevronRight/></button></div>}</main>
  {modal&&<div className="overlay" onClick={()=>Q('')}><div role="dialog" aria-label={modal} className="paper" onClick={e=>e.stopPropagation()}><div className="line"><h2>{modal}</h2><button onClick={()=>Q('')}><X/></button></div>
- {modal==='个人设置'?<><label>显示名称<input value={persona} maxLength="16" onChange={e=>{N(e.target.value);save('moses-person',e.target.value)}}/></label><p>计划和最近 35 条对话保存在这台设备。发送时会包含近期对话和所选附件。</p><button onClick={()=>{if(confirm('清除本机对话记录？')){save('moses-threads',[]);H([]);go('home')}}}>清除对话</button></>:modal==='搜索记录'?<><input autoFocus value={query} placeholder="搜索对话标题" onChange={e=>U(e.target.value)}/>{rows.length?historyList(rows):<p>暂无匹配记录</p>}</>:<>
+ {modal==='个人设置'?<><Settings {...{lang,setLang,teachers,setTeachers}} close={()=>Q('')}/><label>显示名称<input value={persona} maxLength="16" onChange={e=>{N(e.target.value);save('moses-person',e.target.value)}}/></label><p>计划和最近 35 条对话保存在这台设备。发送时会包含近期对话和所选附件。</p><button onClick={()=>{if(confirm('清除本机对话记录？')){save('moses-threads',[]);H([]);go('home')}}}>清除对话</button></>:modal==='搜索记录'?<><input autoFocus value={query} placeholder="搜索对话标题" onChange={e=>U(e.target.value)}/>{rows.length?historyList(rows):<p>暂无匹配记录</p>}</>:<>
  <label>随问题发送文字材料（TXT / MD，最多 20 KB）<input type="file" accept=".txt,.md" onChange={async e=>{const f=e.target.files[0];if(!f)return;if(f.size>20000)return alert('请选取 20 KB 以内的摘录');W({name:f.name,text:await f.text()});Q('')}}/></label>
  <button className="navItem" onClick={()=>go('plan')}><Library/>导入完整教材与目录</button><button className="navItem" onClick={()=>settings(1)}><Blocks/>使用 MCP 工具</button>{links.map(l=><a key={l.id} href={l.url} target="_blank" rel="noreferrer">{l.label} ↗</a>)}</>}
  </div></div>}</div>

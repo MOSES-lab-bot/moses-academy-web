@@ -107,3 +107,26 @@ h1{font-size:30px}h2{font-size:18px}.sheet{padding-top:16px}
 }
 @media(max-height:670px){.studio:not(.talking){padding-top:20px}.bottom{display:none}.welcome{margin-bottom:16px}.welcome p{margin-top:5px}.studio{padding-bottom:32px}.chips{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+body{background:#f7f5f1!important;color:#34312d}
+.layout{background:#f7f5f1}
+aside{background:#eeeae3!important;backdrop-filter:none;border-right:1px solid #e2ded6;box-shadow:none}
+.logo{font:600 19px Georgia,serif;height:70px;letter-spacing:-.5px}
+.mark{width:24px}
+.add{background:transparent;color:#564b3e;margin:5px 0 12px}
+.navItem.active,.navItem:hover{background:#e1dcd3}
+header{height:58px;padding:0 24px}
+.studio{padding-top:clamp(45px,19vh,190px);max-width:650px}
+.welcome h1{font:400 clamp(30px,3vw,42px)/1.2 Georgia,'Songti SC',serif;letter-spacing:0;-webkit-text-stroke:0}
+.welcome p{font-size:14px;letter-spacing:0}
+.compose,.paper,.seats,.thread{background:#fffdf9;backdrop-filter:none;border:1px solid #e2ded6;box-shadow:0 2px 5px #34271608;border-radius:15px}
+.compose{padding:17px 13px 10px}
+.send,.accent{background:#8d7961}
+.chips button{background:#fffdf9!important;box-shadow:0 1px 3px #40332612!important;border:1px solid #e4dfd6;color:#534c43}
+.bottom{color:#675e53}.bottom button{background:#eae5db;color:#534c43}
+.profile{margin-top:auto}.settingsBody{max-height:55vh;overflow:auto}
+.settingTabs,.languageList{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.settingTabs button,.languageList button,.teacherCard button{border:1px solid #ddd6cb;border-radius:9px;padding:7px 10px;background:#f8f5ef}
+.languageList{max-height:38vh;overflow:auto}
+.teacherCard{padding:12px 0;border-top:1px solid #ddd6cb}
+@media(max-width:600px){.studio{padding-top:16vh}.welcome h1{font-size:30px}.settingsBody{max-height:52vh}}
